@@ -1385,6 +1385,7 @@ jobs:
       - run: docker compose --env-file /dev/null --profile harness config --format json >/dev/null
         env:
           PICKED_HARNESS_IMAGE: openbot-agent-langgraph-agui:test
+          POSTGRES_PASSWORD: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       # Docker Desktop shipped Compose v2.24.5 in early 2024, and that version refuses the whole
       # project when any service's image is blank, profile or not. The desktop app runs
       # `compose config` before it starts, so this is the oldest Compose it has to get past.
@@ -1402,8 +1403,8 @@ jobs:
           chmod +x "$compose"
           "$compose" version
           unset PICKED_HARNESS_IMAGE
-          "$compose" -f docker-compose.yml -f desktop/src-tauri/telemetry.compose.yml --env-file /dev/null config --format json >/dev/null
-          PICKED_HARNESS_IMAGE=openbot-agent-langgraph-agui:test "$compose" --env-file /dev/null --profile harness config --format json >/dev/null
+          POSTGRES_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "$compose" -f docker-compose.yml -f desktop/src-tauri/telemetry.compose.yml --env-file /dev/null config --format json >/dev/null
+          POSTGRES_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa PICKED_HARNESS_IMAGE=openbot-agent-langgraph-agui:test "$compose" --env-file /dev/null --profile harness config --format json >/dev/null
       # On a failure, cancels the run at once (.github/actions/stop-on-failure).
       - if: failure()
         uses: $/.github/actions/stop-on-failure
