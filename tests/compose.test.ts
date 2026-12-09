@@ -595,7 +595,11 @@ test("tags the TypeScript engine's built image by the stack's project, unless LA
           ],
           {
             cwd: join(import.meta.dir, ".."),
-            env: { PATH: process.env.PATH ?? "", POSTGRES_PASSWORD: "a".repeat(64), ...env },
+            env: {
+              PATH: process.env.PATH ?? "",
+              POSTGRES_PASSWORD: "a".repeat(64),
+              ...env,
+            },
             encoding: "utf8",
           },
         ),
@@ -1128,7 +1132,11 @@ test("tags the managed Bot's built image by the stack's project, unless LANGGRAP
         ],
         {
           cwd: join(import.meta.dir, ".."),
-          env: { PATH: process.env.PATH ?? "", POSTGRES_PASSWORD: "a".repeat(64), ...env },
+          env: {
+            PATH: process.env.PATH ?? "",
+            POSTGRES_PASSWORD: "a".repeat(64),
+            ...env,
+          },
           encoding: "utf8",
         },
       ),
