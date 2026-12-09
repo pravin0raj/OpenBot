@@ -1522,12 +1522,14 @@ mod tests {
     fn splitting_keeps_every_key_on_exactly_one_side() {
         let mut all = BTreeMap::new();
         all.insert("OPENAI_API_KEY".to_string(), "sec".to_string());
+        all.insert("POSTGRES_PASSWORD".to_string(), "db-secret".to_string());
         all.insert("SERVER_PORT".to_string(), "3001".to_string());
         let (settings, secrets) = split(all);
         assert_eq!(settings.len(), 1);
-        assert_eq!(secrets.len(), 1);
+        assert_eq!(secrets.len(), 2);
         assert!(settings.contains_key("SERVER_PORT"));
         assert!(secrets.contains_key("OPENAI_API_KEY"));
+        assert!(secrets.contains_key("POSTGRES_PASSWORD"));
     }
 
     /**
