@@ -2172,6 +2172,10 @@ HTTPS_PROXY=http://proxy:8080
         for key in MINTED {
             assert_eq!(first.get(key), second.get(key), "{key} was minted again");
         }
+        assert!(
+            first["DATABASE_URL"].contains(&format!(":{}@", first["POSTGRES_PASSWORD"])),
+            "DATABASE_URL must use the generated PostgreSQL password"
+        );
     }
 
     /**
