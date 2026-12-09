@@ -1096,6 +1096,7 @@ test("still defines migrate and worker for one release, with nothing that waits 
     healthcheck: { disable: true },
     environment: {
       DATABASE_URL:
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal Compose placeholder is the fixture.
         "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
     },
     depends_on: { postgres: { condition: "service_healthy" } },
@@ -1379,6 +1380,7 @@ test("gives the server container addresses, not the host's loopback", () => {
     PORT: "3001",
     SERVER_PORT: "3001",
     DATABASE_URL:
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal Compose placeholder is the fixture.
       "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
     AGENT_COMPUTER_URL: "http://agent-computer:4100",
   });
