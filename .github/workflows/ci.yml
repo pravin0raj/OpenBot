@@ -360,7 +360,10 @@ jobs:
             echo "::error::api/openapi.yaml breaks a client of ${failed[*]}, whose apps this server still serves."
             exit 1
           fi
+      # Needs the published releases to date each deprecation. A fork has none, so every deprecation
+      # would count as first served today and the check could never pass there.
       - name: The 12-month support window holds
+        if: github.repository == 'CopilotKit/OpenBot'
         run: bun scripts/support-window.ts check --releases "$RUNNER_TEMP/releases.json"
       # The live channels (api/asyncapi.yaml). The differences come from the AsyncAPI CLI, pinned in
       # api/asyncapi-tools with its own lockfile so only this job installs it; what counts as breaking
