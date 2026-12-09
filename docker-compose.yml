@@ -24,7 +24,7 @@ services:
     environment:
       POSTGRES_DB: openbot
       POSTGRES_USER: openbot
-      POSTGRES_PASSWORD: openbot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
     ports:
       # Loopback, like every other port in this file, and for the reason the network split above
       # exists. Published on every interface, this is reachable from the Bot's computer at the
@@ -193,7 +193,7 @@ services:
       NODE_ENV: ""
       # Every address below names a service on this network rather than the loopback port the host
       # server reaches it on.
-      DATABASE_URL: postgres://openbot:openbot@postgres:5432/openbot
+      DATABASE_URL: postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot
       AGENT_COMPUTER_URL: http://agent-computer:4100
       # Per-Bot computers too, which is not automatic: the supervisor publishes each on a loopback
       # port unless `COMPUTER_NETWORK` names this project's `default` network, and a loopback port on
@@ -443,7 +443,7 @@ services:
     healthcheck:
       disable: true
     environment:
-      DATABASE_URL: postgres://openbot:openbot@postgres:5432/openbot
+      DATABASE_URL: postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot
     depends_on:
       postgres:
         condition: service_healthy
