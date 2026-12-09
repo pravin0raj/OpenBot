@@ -1095,7 +1095,8 @@ test("still defines migrate and worker for one release, with nothing that waits 
     working_dir: "/app/server",
     healthcheck: { disable: true },
     environment: {
-      DATABASE_URL: "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
+      DATABASE_URL:
+        "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
     },
     depends_on: { postgres: { condition: "service_healthy" } },
     restart: "no",
@@ -1377,7 +1378,8 @@ test("gives the server container addresses, not the host's loopback", () => {
   expect(environment).toMatchObject({
     PORT: "3001",
     SERVER_PORT: "3001",
-    DATABASE_URL: "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
+    DATABASE_URL:
+      "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
     AGENT_COMPUTER_URL: "http://agent-computer:4100",
   });
   for (const [name, value] of Object.entries(environment)) {
