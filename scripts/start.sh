@@ -136,7 +136,7 @@ write_env_setting() {
 # PostgreSQL uses this password for both the database role and every service URL.
 # Keep it stable across restarts; the SQL below also updates an existing volume's role.
 POSTGRES_PASSWORD="$(setting POSTGRES_PASSWORD "")"
-if [ -z "$POSTGRES_PASSWORD" ]; then
+if [[ ! "$POSTGRES_PASSWORD" =~ ^[0-9a-fA-F]{64}$ ]]; then
   POSTGRES_PASSWORD="$(openssl rand -hex 32)"
   write_env_setting POSTGRES_PASSWORD "$POSTGRES_PASSWORD"
   printf '\033[2m%s\033[0m\n' "Generated POSTGRES_PASSWORD and wrote it to .env."
@@ -539,7 +539,7 @@ if ! docker compose exec -T postgres pg_isready -U postgres -d postgres >/dev/nu
   red "  PostgreSQL did not become ready; its password was not changed."
   exit 1
 fi
-if ! printf "ALTER ROLE openbot WITH PASSWORD '%s';\\n" "$POSTGRES_PASSWORD" | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null; then
+if ! docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v new_password="$POSTGRES_PASSWORD" -U postgres -d postgres -c "ALTER ROLE openbot WITH PASSWORD :'new_password'" >/dev/null; then
   red "  Could not safely update the PostgreSQL role password; the server was not started."
   exit 1
 fi
