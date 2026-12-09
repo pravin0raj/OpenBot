@@ -743,6 +743,11 @@ fn secret() -> String {
 /// SigV4 `Credential=` scope, which `/` splits, and the store refuses `=` and `,` in one. Its
 /// access key is 10 bytes (20 characters) and its secret 20 bytes (40), the lengths S3 keys have.
 pub(crate) fn minted(key: &str) -> String {
+    if key == "POSTGRES_PASSWORD" {
+        let mut bytes = [0u8; 32];
+        rand::rng().fill_bytes(&mut bytes);
+        return bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    }
     if key == crate::install_token::NAME {
         let mut bytes = [0u8; 32];
         rand::rng().fill_bytes(&mut bytes);
@@ -1072,7 +1077,8 @@ pub fn compose(
     env.insert(
         "DATABASE_URL".into(),
         format!(
-            "postgres://openbot:openbot@127.0.0.1:{}/openbot",
+            "postgres://openbot:{}@127.0.0.1:{}/openbot",
+            env["POSTGRES_PASSWORD"],
             ports.postgres
         ),
     );
@@ -1476,6 +1482,7 @@ pub const MINTED: [&str; 11] = [
     crate::install_token::NAME,
     "SUPERVISOR_TOKEN",
     "WORKER_SHARED_SECRET",
+    "POSTGRES_PASSWORD",
 ];
 
 /// Settings `compose` writes only when this run's answer implies them, and Start takes out of the
@@ -2170,6 +2177,12 @@ HTTPS_PROXY=http://proxy:8080
         for key in MINTED {
             assert_eq!(first.get(key), second.get(key), "{key} was minted again");
         }
+        assert!(
+            first["DATABASE_URL"].contains(&format!(":{}@", first["POSTGRES_PASSWORD"])),
+            "DATABASE_URL must use the generated PostgreSQL password"
+        );
+        assert_eq!(first["POSTGRES_PASSWORD"].len(), 64);
+        assert!(first["POSTGRES_PASSWORD"].chars().all(|c| c.is_ascii_hexdigit()));
     }
 
     /**

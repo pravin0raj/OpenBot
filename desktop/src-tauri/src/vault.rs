@@ -31,7 +31,7 @@ pub fn is_secret(key: &str) -> bool {
 }
 
 /// Every credential by name: what `is_secret` answers from, and what Restart reads back.
-pub const SECRETS: [&str; 18] = [
+pub const SECRETS: [&str; 19] = [
     // Somebody's own credentials, pasted or signed in for.
     "INTELLIGENCE_API_KEY",
     "CPK_INTELLIGENCE_API_KEY",
@@ -49,6 +49,7 @@ pub const SECRETS: [&str; 18] = [
     "COMPUTER_TOKEN",
     "SUPERVISOR_TOKEN",
     "WORKER_SHARED_SECRET",
+    "POSTGRES_PASSWORD",
     "KEY_ENCRYPTION_KEY",
     crate::install_token::NAME,
     // The artifacts store's root credentials: handed to Compose by Start and by Restart alike, so
@@ -1521,12 +1522,14 @@ mod tests {
     fn splitting_keeps_every_key_on_exactly_one_side() {
         let mut all = BTreeMap::new();
         all.insert("OPENAI_API_KEY".to_string(), "sec".to_string());
+        all.insert("POSTGRES_PASSWORD".to_string(), "db-secret".to_string());
         all.insert("SERVER_PORT".to_string(), "3001".to_string());
         let (settings, secrets) = split(all);
         assert_eq!(settings.len(), 1);
-        assert_eq!(secrets.len(), 1);
+        assert_eq!(secrets.len(), 2);
         assert!(settings.contains_key("SERVER_PORT"));
         assert!(secrets.contains_key("OPENAI_API_KEY"));
+        assert!(secrets.contains_key("POSTGRES_PASSWORD"));
     }
 
     /**

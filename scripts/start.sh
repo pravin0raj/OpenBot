@@ -133,6 +133,22 @@ write_env_setting() {
   fi
 }
 
+# PostgreSQL uses this password for both the database role and every service URL.
+# Keep it stable across restarts; the SQL below also updates an existing volume's role.
+POSTGRES_PASSWORD="$(setting POSTGRES_PASSWORD "")"
+if [[ ! "$POSTGRES_PASSWORD" =~ ^[0-9a-fA-F]{64}$ ]]; then
+  POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+  write_env_setting POSTGRES_PASSWORD "$POSTGRES_PASSWORD"
+  printf '\033[2m%s\033[0m\n' "Generated POSTGRES_PASSWORD and wrote it to .env."
+fi
+export POSTGRES_PASSWORD
+
+# The file carries deployment credentials for Compose; keep it private on Unix hosts.
+if [ "$(uname -s)" != "MINGW" ] && [ "$(uname -s)" != "MSYS" ] && [ "$(uname -s)" != "CYGWIN" ]; then
+  chmod 600 "$ROOT/.env"
+fi
+
+
 # The values these two had before they were minted: fixed strings, printed in this repository, that
 # this script and docker-compose.yml fell back to when .env left them blank.
 PUBLISHED_SUPERVISOR_TOKEN=openbot-dev-supervisor-token
@@ -508,6 +524,23 @@ fi
 # images were fetched above.
 if ! COMPOSE_PROGRESS=quiet docker compose up -d --build "${SERVICES[@]}" >/dev/null; then
   red "  The Docker services did not start. The OpenBot images are at $OPENBOT_BACKEND_TAG (backend-images.env)."
+  exit 1
+fi
+# The official Postgres image applies POSTGRES_PASSWORD only when it creates a
+# fresh data directory. Existing volumes keep their old role password, so reconcile
+# the role after Postgres is healthy and before the server is started below.
+for _ in $(seq 1 60); do
+  if docker compose exec -T postgres pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+if ! docker compose exec -T postgres pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+  red "  PostgreSQL did not become ready; its password was not changed."
+  exit 1
+fi
+if ! docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -v new_password="$POSTGRES_PASSWORD" -U postgres -d postgres -c "ALTER ROLE openbot WITH PASSWORD :'new_password'" >/dev/null; then
+  red "  Could not safely update the PostgreSQL role password; the server was not started."
   exit 1
 fi
 # The artifacts bucket, made and versioned before the server starts, which it does below with

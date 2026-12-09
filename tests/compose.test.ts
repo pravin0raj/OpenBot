@@ -262,6 +262,7 @@ function runComposeConfig(
       env: {
         PATH: process.env.PATH ?? "",
         PICKED_HARNESS_IMAGE: "openbot-agent-langgraph-agui:test",
+        POSTGRES_PASSWORD: "a".repeat(64),
         ...env,
       },
       encoding: "utf8",
@@ -425,7 +426,7 @@ test("gives every service a real image when nothing is set, so older Compose rea
     ],
     {
       cwd: join(import.meta.dir, ".."),
-      env: { PATH: process.env.PATH ?? "" },
+      env: { PATH: process.env.PATH ?? "", POSTGRES_PASSWORD: "a".repeat(64) },
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -594,7 +595,11 @@ test("tags the TypeScript engine's built image by the stack's project, unless LA
           ],
           {
             cwd: join(import.meta.dir, ".."),
-            env: { PATH: process.env.PATH ?? "", ...env },
+            env: {
+              PATH: process.env.PATH ?? "",
+              POSTGRES_PASSWORD: "a".repeat(64),
+              ...env,
+            },
             encoding: "utf8",
           },
         ),
@@ -1094,7 +1099,9 @@ test("still defines migrate and worker for one release, with nothing that waits 
     working_dir: "/app/server",
     healthcheck: { disable: true },
     environment: {
-      DATABASE_URL: "postgres://openbot:openbot@postgres:5432/openbot",
+      DATABASE_URL:
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal Compose placeholder is the fixture.
+        "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
     },
     depends_on: { postgres: { condition: "service_healthy" } },
     restart: "no",
@@ -1125,7 +1132,11 @@ test("tags the managed Bot's built image by the stack's project, unless LANGGRAP
         ],
         {
           cwd: join(import.meta.dir, ".."),
-          env: { PATH: process.env.PATH ?? "", ...env },
+          env: {
+            PATH: process.env.PATH ?? "",
+            POSTGRES_PASSWORD: "a".repeat(64),
+            ...env,
+          },
           encoding: "utf8",
         },
       ),
@@ -1376,7 +1387,9 @@ test("gives the server container addresses, not the host's loopback", () => {
   expect(environment).toMatchObject({
     PORT: "3001",
     SERVER_PORT: "3001",
-    DATABASE_URL: "postgres://openbot:openbot@postgres:5432/openbot",
+    DATABASE_URL:
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal Compose placeholder is the fixture.
+      "postgres://openbot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@postgres:5432/openbot",
     AGENT_COMPUTER_URL: "http://agent-computer:4100",
   });
   for (const [name, value] of Object.entries(environment)) {
@@ -1750,6 +1763,7 @@ function runEveryProfileConfig(env: Record<string, string>) {
       env: {
         PATH: process.env.PATH ?? "",
         PICKED_HARNESS_IMAGE: "openbot-agent-langgraph-agui:test",
+        POSTGRES_PASSWORD: "a".repeat(64),
         ...env,
       },
       encoding: "utf8",
@@ -2060,7 +2074,10 @@ test("the once-a-minute health checks cover every service checked here, and Comp
       ],
       {
         cwd: join(import.meta.dir, ".."),
-        env: { PATH: process.env.PATH ?? "" },
+        env: {
+          PATH: process.env.PATH ?? "",
+          POSTGRES_PASSWORD: "a".repeat(64),
+        },
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
       },
