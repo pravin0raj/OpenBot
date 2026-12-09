@@ -143,6 +143,11 @@ if [ -z "$POSTGRES_PASSWORD" ]; then
 fi
 export POSTGRES_PASSWORD
 
+# The file carries deployment credentials for Compose; keep it private on Unix hosts.
+if [ "$(uname -s)" != "MINGW" ] && [ "$(uname -s)" != "MSYS" ] && [ "$(uname -s)" != "CYGWIN" ]; then
+  chmod 600 "$ROOT/.env"
+fi
+
 
 # The values these two had before they were minted: fixed strings, printed in this repository, that
 # this script and docker-compose.yml fell back to when .env left them blank.
@@ -534,7 +539,7 @@ if ! docker compose exec -T postgres pg_isready -U postgres -d postgres >/dev/nu
   red "  PostgreSQL did not become ready; its password was not changed."
   exit 1
 fi
-if ! docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres -c "ALTER ROLE openbot WITH PASSWORD '$POSTGRES_PASSWORD'" >/dev/null; then
+if ! printf "ALTER ROLE openbot WITH PASSWORD '%s';\\n" "$POSTGRES_PASSWORD" | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null; then
   red "  Could not safely update the PostgreSQL role password; the server was not started."
   exit 1
 fi
