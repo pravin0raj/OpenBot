@@ -1072,7 +1072,8 @@ pub fn compose(
     env.insert(
         "DATABASE_URL".into(),
         format!(
-            "postgres://openbot:openbot@127.0.0.1:{}/openbot",
+            "postgres://openbot:{}@127.0.0.1:{}/openbot",
+            env["POSTGRES_PASSWORD"],
             ports.postgres
         ),
     );
@@ -1476,6 +1477,7 @@ pub const MINTED: [&str; 11] = [
     crate::install_token::NAME,
     "SUPERVISOR_TOKEN",
     "WORKER_SHARED_SECRET",
+    "POSTGRES_PASSWORD",
 ];
 
 /// Settings `compose` writes only when this run's answer implies them, and Start takes out of the
