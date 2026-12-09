@@ -743,6 +743,11 @@ fn secret() -> String {
 /// SigV4 `Credential=` scope, which `/` splits, and the store refuses `=` and `,` in one. Its
 /// access key is 10 bytes (20 characters) and its secret 20 bytes (40), the lengths S3 keys have.
 pub(crate) fn minted(key: &str) -> String {
+    if key == "POSTGRES_PASSWORD" {
+        let mut bytes = [0u8; 32];
+        rand::rng().fill_bytes(&mut bytes);
+        return bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    }
     if key == crate::install_token::NAME {
         let mut bytes = [0u8; 32];
         rand::rng().fill_bytes(&mut bytes);
@@ -2176,6 +2181,8 @@ HTTPS_PROXY=http://proxy:8080
             first["DATABASE_URL"].contains(&format!(":{}@", first["POSTGRES_PASSWORD"])),
             "DATABASE_URL must use the generated PostgreSQL password"
         );
+        assert_eq!(first["POSTGRES_PASSWORD"].len(), 64);
+        assert!(first["POSTGRES_PASSWORD"].chars().all(|c| c.is_ascii_hexdigit()));
     }
 
     /**
