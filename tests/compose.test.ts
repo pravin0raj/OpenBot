@@ -426,7 +426,7 @@ test("gives every service a real image when nothing is set, so older Compose rea
     ],
     {
       cwd: join(import.meta.dir, ".."),
-      env: { PATH: process.env.PATH ?? "" },
+      env: { PATH: process.env.PATH ?? "", POSTGRES_PASSWORD: "a".repeat(64) },
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     },
@@ -595,7 +595,7 @@ test("tags the TypeScript engine's built image by the stack's project, unless LA
           ],
           {
             cwd: join(import.meta.dir, ".."),
-            env: { PATH: process.env.PATH ?? "", ...env },
+            env: { PATH: process.env.PATH ?? "", POSTGRES_PASSWORD: "a".repeat(64), ...env },
             encoding: "utf8",
           },
         ),
@@ -1128,7 +1128,7 @@ test("tags the managed Bot's built image by the stack's project, unless LANGGRAP
         ],
         {
           cwd: join(import.meta.dir, ".."),
-          env: { PATH: process.env.PATH ?? "", ...env },
+          env: { PATH: process.env.PATH ?? "", POSTGRES_PASSWORD: "a".repeat(64), ...env },
           encoding: "utf8",
         },
       ),
