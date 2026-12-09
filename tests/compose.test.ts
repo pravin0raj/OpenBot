@@ -1755,6 +1755,7 @@ function runEveryProfileConfig(env: Record<string, string>) {
       env: {
         PATH: process.env.PATH ?? "",
         PICKED_HARNESS_IMAGE: "openbot-agent-langgraph-agui:test",
+        POSTGRES_PASSWORD: "a".repeat(64),
         ...env,
       },
       encoding: "utf8",
@@ -2065,7 +2066,10 @@ test("the once-a-minute health checks cover every service checked here, and Comp
       ],
       {
         cwd: join(import.meta.dir, ".."),
-        env: { PATH: process.env.PATH ?? "" },
+        env: {
+          PATH: process.env.PATH ?? "",
+          POSTGRES_PASSWORD: "a".repeat(64),
+        },
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
       },
